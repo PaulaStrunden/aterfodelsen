@@ -878,7 +878,7 @@ section{position:relative;}
           <div><div class="who">Awo Mahamoud Abdulqadir</div><div class="what">Community engagement, MUNCH</div></div>
           <div><div class="who">Christian Sivertsen</div><div class="what">Technical coordinator, ITU Copenhagen</div></div>
           <div><div class="who">Birgitte Aga</div><div class="what">Research and innovation, MUNCH</div></div>
-          <div><div class="who">UTKAST / DRAFT</div><div class="what">MUNCH Youth Collective, guides</div></div>
+          <div><div class="who">MUNCH Youth Collective</div><div class="what">Guides</div></div>
           <div><div class="who">XTREME R&D Team</div><div class="what">KHORA · BOLT Virtual · ITU · University of Nottingham</div></div>
         </div>
       </div>
@@ -1055,7 +1055,14 @@ function setLang(l){
   document.body.classList.remove('lang-sv','lang-en');
   document.body.classList.add('lang-'+l);
   document.querySelectorAll('.lang a').forEach(a=>a.classList.toggle('active',a.dataset.l===l));
+  /* keep ?lang= in the address bar so a copied link opens in the same language */
+  try{const u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(null,'',u);}catch(e){}
 }
+/* open in the language given by ?lang=sv / ?lang=en (no parameter: default stays as is) */
+(function(){
+  const l=(new URLSearchParams(location.search).get('lang')||'').toLowerCase();
+  if(l==='sv'||l==='en')setLang(l);
+})();
 
 /* ═══ CREDITS OVERLAY ═══ */
 function openCredits(){document.getElementById('credits-overlay').classList.add('open');document.body.style.overflow='hidden';}

@@ -1,0 +1,611 @@
+<title>Återfödelsen — Plate 01 · Spatial Anatomy</title>
+<style>
+:root{
+  --bg:#EDEBE6; --tx:#26231F; --mut:#7C776D; --line:#D6D2C8;
+  --plate:#FBFAF7; --ink:#1C1A17; --faint:#8B867C; --guide:#B9B4AA; --red:#C8102E;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141311; --tx:#EAE6DE; --mut:#8F8A80; --line:#33302B;
+         --plate:#0D0C0B; --ink:#F1EEE6; --faint:#8A857B; --guide:#4C4842; --red:#FF4D5A; }
+}
+:root[data-theme="dark"]{ --bg:#141311; --tx:#EAE6DE; --mut:#8F8A80; --line:#33302B;
+         --plate:#0D0C0B; --ink:#F1EEE6; --faint:#8A857B; --guide:#4C4842; --red:#FF4D5A; }
+:root[data-theme="light"]{ --bg:#EDEBE6; --tx:#26231F; --mut:#7C776D; --line:#D6D2C8;
+         --plate:#FBFAF7; --ink:#1C1A17; --faint:#8B867C; --guide:#B9B4AA; --red:#C8102E; }
+
+body{ background:var(--bg); color:var(--tx);
+  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  margin:0; padding:0 20px 80px; }
+.wrap{ max-width:1120px; margin:0 auto; }
+header{ padding:56px 0 30px; border-bottom:1px solid var(--line); margin-bottom:34px; }
+.eyebrow{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--mut); margin:0 0 14px; }
+h1{ font-size:clamp(26px,4vw,36px); font-weight:700; letter-spacing:-.01em; line-height:1.1;
+    margin:0 0 14px; text-wrap:balance; }
+.lede{ font-size:15px; line-height:1.65; max-width:62ch; margin:0; color:var(--tx); }
+.lede em{ color:var(--red); font-style:normal; }
+.plateCard{ background:var(--plate); border:1px solid var(--line); padding:clamp(8px,2vw,26px); }
+.plateCard svg{ display:block; width:100%; height:auto; }
+.row{ display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 8px; }
+button{ appearance:none; background:transparent; border:1px solid var(--line); color:var(--tx);
+  font-family:inherit; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+  padding:9px 13px; cursor:pointer; }
+button:hover{ background:var(--tx); color:var(--bg); border-color:var(--tx); }
+button:focus-visible{ outline:2px solid var(--red); outline-offset:2px; }
+@media print{ .row{ display:none } body{ padding:0 } header{ border:none } }
+</style>
+
+<div class="wrap">
+<header>
+  <p class="eyebrow">Återfödelsen / Rebirth — Silvana Imam ✕ Paula Strunden · MUNCH Oslo 2026</p>
+  <h1>Spatial anatomy — one hall, six layers</h1>
+  <p class="lede">Exploded axonometric of the installation in Festsalen, drawn from the Rhino set-up
+  model and the 4DSOUND speaker plan: the hall, the speaker rig and the physical set share one
+  footprint with the three virtual worlds that unfold along it. <em>The red verticals are the
+  visitor's body</em> — each act anchors its world to a physical place: the ring seat, the heart,
+  the door.</p>
+</header>
+
+<section class="plateCard" id="plateHost" aria-label="Exploded axonometric plate"></section>
+
+<div class="row" id="btnRow"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- projection ---------- */
+var S=10, A=Math.cos(Math.PI/6)*S, B=0.41*S, C=0.9*S, TX=170;
+function P(x,y,z){ z=z||0; return [(x-y)*A+TX, (x+y)*B - z*C]; }
+function f(n){ return (Math.round(n*10)/10); }
+function L(a,b,cls){ return '<line x1="'+f(a[0])+'" y1="'+f(a[1])+'" x2="'+f(b[0])+'" y2="'+f(b[1])+'" class="'+(cls||'s1')+'"/>'; }
+function path(d,cls){ return '<path d="'+d+'" class="'+(cls||'s1')+'"/>'; }
+function poly(pts,close,cls){ var d='M'+pts.map(function(p){return f(p[0])+' '+f(p[1]);}).join('L'); if(close)d+='Z'; return path(d,cls); }
+function circ(c,r,cls){ return '<circle cx="'+f(c[0])+'" cy="'+f(c[1])+'" r="'+r+'" class="'+(cls||'s1')+'"/>'; }
+function txt(x,y,s,cls,anchor){ return '<text x="'+f(x)+'" y="'+f(y)+'" class="'+cls+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+s+'</text>'; }
+function floorE(cx,cy,rx,ry,z,cls,n){ n=n||48; var pts=[]; for(var i=0;i<=n;i++){var t=i/n*2*Math.PI; pts.push(P(cx+rx*Math.cos(t),cy+ry*Math.sin(t),z));} return poly(pts,false,cls); }
+function floorArc(cx,cy,rx,ry,z,t0,t1,cls,n){ n=n||24; var pts=[]; for(var i=0;i<=n;i++){var t=t0+(t1-t0)*i/n; pts.push(P(cx+rx*Math.cos(t),cy+ry*Math.sin(t),z));} return poly(pts,false,cls); }
+function cyl(cx,cy,r,zb,zt,cls){
+  var q=Math.SQRT1_2, s='';
+  s+=floorE(cx,cy,r,r,zt,cls,24);
+  s+=floorArc(cx,cy,r,r,zb,-Math.PI/4,3*Math.PI/4,cls,14);
+  s+=L(P(cx+r*q,cy-r*q,zt),P(cx+r*q,cy-r*q,zb),cls);
+  s+=L(P(cx-r*q,cy+r*q,zt),P(cx-r*q,cy+r*q,zb),cls);
+  return s;
+}
+function cube(p,w,cls){
+  var h=w*0.55, d=w*0.8, s='';
+  s+=poly([[p[0],p[1]-h],[p[0]+w,p[1]-h*0.45],[p[0],p[1]+0.1],[p[0]-w,p[1]-h*0.45]],true,cls);
+  s+=L([p[0]-w,p[1]-h*0.45],[p[0]-w,p[1]+d*0.45],cls);
+  s+=L([p[0]+w,p[1]-h*0.45],[p[0]+w,p[1]+d*0.45],cls);
+  s+=L([p[0],p[1]+0.1],[p[0],p[1]+d],cls);
+  s+=path('M'+f(p[0]-w)+' '+f(p[1]+d*0.45)+'L'+f(p[0])+' '+f(p[1]+d)+'L'+f(p[0]+w)+' '+f(p[1]+d*0.45),cls);
+  return s;
+}
+function figure(p,cls){ cls=cls||'s2'; var s='';
+  s+=circ([p[0],p[1]-13.5],2.4,cls);
+  s+=L([p[0],p[1]-10.8],[p[0],p[1]-5],cls);
+  s+=L([p[0],p[1]-5],[p[0]-2.3,p[1]],cls); s+=L([p[0],p[1]-5],[p[0]+2.3,p[1]],cls);
+  s+=L([p[0]-2.8,p[1]-8],[p[0]+2.8,p[1]-8.7],cls);
+  return s;
+}
+function heartD(cx,cy,s){
+  return 'M'+f(cx)+' '+f(cy+0.9*s)+
+   'C'+f(cx-1.15*s)+' '+f(cy+0.2*s)+' '+f(cx-0.85*s)+' '+f(cy-0.75*s)+' '+f(cx)+' '+f(cy-0.28*s)+
+   'C'+f(cx+0.85*s)+' '+f(cy-0.75*s)+' '+f(cx+1.15*s)+' '+f(cy+0.2*s)+' '+f(cx)+' '+f(cy+0.9*s)+'Z';
+}
+function arrowV(e,prev,cls){
+  var dx=e[0]-prev[0], dy=e[1]-prev[1], l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;
+  function rot(vx,vy,a){var ca=Math.cos(a),sa=Math.sin(a);return [vx*ca-vy*sa, vx*sa+vy*ca];}
+  var a1=rot(dx,dy,2.65), a2=rot(dx,dy,-2.65);
+  return L(e,[e[0]+a1[0]*5,e[1]+a1[1]*5],cls)+L(e,[e[0]+a2[0]*5,e[1]+a2[1]*5],cls);
+}
+function co(fx,fy,nx,ny,n){
+  return L([fx,fy],[nx,ny],'ld')+circ([nx,ny],5.6,'cnum')+txt(nx,ny+2.4,n,'t7','middle');
+}
+function bz(p0,p1,p2,p3,t){ var u=1-t;
+  return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],
+          u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]]; }
+function zig(x0,y0,x1,y1,amp,n,cls){
+  var pts=[], dx=x1-x0, dy=y1-y0, l=Math.hypot(dx,dy), nx=-dy/l, ny=dx/l;
+  for(var i=0;i<=n;i++){ var t=i/n, o=(i%2?amp:-amp);
+    pts.push(P(x0+dx*t+nx*o, y0+dy*t+ny*o, 0)); }
+  return poly(pts,false,'hr');
+}
+function dim(pa,pb,label){
+  var s=L(pa,pb,'hr');
+  [pa,pb].forEach(function(p){ s+=L([p[0]-2.5,p[1]-2.5],[p[0]+2.5,p[1]+2.5],'hr'); });
+  s+=txt((pa[0]+pb[0])/2,(pa[1]+pb[1])/2-3.5,label,'t6','middle');
+  return s;
+}
+
+/* ---------- geometry: hall 26.7 x 13.5, corridor east of y=10.5 ---------- */
+var HL=26.7, HD=13.5, CORR=10.5;
+var A1=[6.5,5.25], A2=[13.5,5.25], A3=[20.3,5.25];   /* seat · heart · door */
+var BASE={6:150, 5:322, 4:494, 3:666, 2:838, 1:1010};
+
+/* ---------- layer 1 · festsalen ---------- */
+function layer1(){ var s='';
+  s+=poly([P(0,0),P(HL,0),P(HL,HD),P(0,HD)],true,'s1');
+  s+=poly([P(0.35,0.35),P(HL-0.35,0.35),P(HL-0.35,HD-0.35),P(0.35,HD-0.35)],true,'hr');
+  [4.5,9].forEach(function(y){ s+=L(P(0.4,y),P(HL-0.4,y),'hr'); });
+  /* west long wall (y=0) + south end wall (x=0), h 4.5 */
+  s+=L(P(0,0,4.5),P(HL,0,4.5),'s1'); s+=L(P(HL,0,0),P(HL,0,4.5),'s1');
+  [[4,6],[9,11],[14,16],[19,21],[23,25]].forEach(function(w){
+    s+=poly([P(w[0],0,1),P(w[1],0,1),P(w[1],0,3.4),P(w[0],0,3.4)],true,'s2');
+    s+=L(P(w[0],0,1),P(w[1],0,3.4),'hr');
+  });
+  s+=L(P(0,0,0),P(0,HD,0),'s1'); s+=L(P(0,0,4.5),P(0,HD,4.5),'s1');
+  s+=L(P(0,HD,0),P(0,HD,4.5),'s1'); s+=L(P(0,0,0),P(0,0,4.5),'s1');
+  /* corridor line + entry / exit on east edge */
+  s+=L(P(0,CORR),P(HL,CORR),'dt');
+  var e1=P(1.5,HD,0.05), e0=P(1.5,15,0.05);
+  s+=L(e0,e1,'s2'); s+=arrowV(e1,e0,'s2'); s+=txt(e0[0]+4,e0[1]+8,'ENTRY','t6');
+  var x1=P(25.2,15,0.05), x0=P(25.2,HD,0.05);
+  s+=L(x0,x1,'s2'); s+=arrowV(x1,x0,'s2'); s+=txt(x1[0]+4,x1[1]+8,'EXIT','t6');
+  s+=figure(P(12,12.2),'s2');
+  /* dimension chain: 8.00 / 11.05 / 7.65 */
+  s+=dim(P(0,15.8),P(8,15.8),'8.00');
+  s+=dim(P(8,15.8),P(19.05,15.8),'11.05');
+  s+=dim(P(19.05,15.8),P(HL,15.8),'7.65');
+  s+=co(P(4,7)[0],P(4,7)[1], 92,110,1);
+  s+=co(P(16,12.4)[0],P(16,12.4)[1], 342,132,2);
+  s+=co(P(10,0,2.4)[0],P(10,0,2.4)[1], 214,-40,3);
+  return s;
+}
+
+/* ---------- layer 2 · 4DSOUND speaker setup ---------- */
+function layer2(){ var s='';
+  s+=poly([P(0,0),P(HL,0),P(HL,HD),P(0,HD)],true,'gd');
+  s+=L(P(0,CORR),P(HL,CORR),'dt');
+  /* sound field around the heart */
+  [[3,2.25],[5,3.75],[7,5.25]].forEach(function(r){ s+=floorE(A2[0],A2[1],r[0],r[1],0,'dt'); });
+  /* floor columns (from speaker plan) */
+  var cols=[[2.5,2.2],[2.5,8.3],[6.5,1.8],[6.5,8.7],[10,2.6],[10,8],
+            [13.5,1.3],[13.5,9.2],[17,2.2],[17,8.3],[20.5,3.2],[20.5,7.3],[24.5,4],[24.5,6.6]];
+  cols.forEach(function(q){
+    s+=L(P(q[0],q[1],0),P(q[0],q[1],2.2),'s2');
+    var p=P(q[0],q[1],2.42); s+=path('M'+f(p[0]-2.6)+' '+f(p[1]-3.4)+'h5.2v6.8h-5.2z','s2');
+  });
+  /* overhead line array above the heart */
+  var t0=P(11,5.25,5.2), t1=P(16,5.25,5.2);
+  s+=L(t0,t1,'s1');
+  for(var k=0;k<8;k++){ var t=k/7, p=[t0[0]+(t1[0]-t0[0])*t, t0[1]+(t1[1]-t0[1])*t];
+    s+=L(p,[p[0],p[1]+5],'hr');
+    s+=path('M'+f(p[0]-2.2)+' '+f(p[1]+5)+'h4.4v5h-4.4z','s2'); }
+  /* point sources over seat and door */
+  [[6.5,5.25],[20.3,5.25]].forEach(function(q){
+    var p=P(q[0],q[1],4.6); s+=path('M'+f(p[0]-2.4)+' '+f(p[1]-3)+'h4.8v6h-4.8z','s2');
+    s+=L([p[0],p[1]+3],[p[0],p[1]+9],'hr'); });
+  /* subs */
+  [[4,1.3],[23,9.2]].forEach(function(q){ s+=cube(P(q[0],q[1],0),6,'s2'); });
+  /* voice as moving object */
+  s+=floorArc(A2[0],A2[1],5,3.75,1.6,1.9,3.1,'rdt');
+  var e=P(A2[0]+5*Math.cos(3.1),A2[1]+3.75*Math.sin(3.1),1.6);
+  var pv=P(A2[0]+5*Math.cos(3),A2[1]+3.75*Math.sin(3),1.6);
+  s+=arrowV(e,pv,'rd');
+  var d0=P(A2[0]+5*Math.cos(1.9),A2[1]+3.75*Math.sin(1.9),1.6);
+  s+='<circle cx="'+f(d0[0])+'" cy="'+f(d0[1])+'" r="2.2" class="rfill"/>';
+  /* speaker-ring dimension */
+  s+=dim(P(12.6,1.3),P(12.6,9.2),'7.94');
+  s+=co(t1[0],t1[1], 330,-52,4);
+  s+=co(P(24.5,6.6,2.4)[0],P(24.5,6.6,2.4)[1], 408,60,5);
+  s+=co(P(4,1.3,0)[0],P(4,1.3,0)[1], 128,-16,6);
+  s+=co(d0[0],d0[1], 148,80,7);
+  return s;
+}
+
+/* ---------- layer 3 · physical installation ---------- */
+function layer3(){ var s='';
+  s+=poly([P(0,0),P(HL,0),P(HL,HD),P(0,HD)],true,'s2');
+  /* pleated curtain lining the main space + corridor divide */
+  s+=zig(0.4,0.45,HL-0.4,0.45,0.16,72);
+  s+=zig(0.45,0.4,0.45,10.2,0.16,28);
+  s+=zig(HL-0.45,0.4,HL-0.45,10.2,0.16,28);
+  s+=zig(0.45,CORR,7.5,CORR,0.16,20); s+=zig(9,CORR,HL-0.45,CORR,0.16,48);
+  /* paradise projection on west wall */
+  s+=poly([P(9,0.5,0.4),P(15,0.5,0.4),P(15,0.5,3.4),P(9,0.5,3.4)],true,'s2');
+  var bc=P(12,0.5,1.9);
+  s+=circ([bc[0]-16,bc[1]+2],4,'hr'); s+=circ([bc[0]+10,bc[1]-4],5.5,'hr'); s+=circ([bc[0]+22,bc[1]+3],3.2,'hr');
+  /* ACT I — red ring seat */
+  s+=floorE(A1[0],A1[1],0.95,0.95,0.42,'s1');
+  s+=floorE(A1[0],A1[1],0.5,0.5,0.42,'s1');
+  s+=floorArc(A1[0],A1[1],0.95,0.95,0.02,-Math.PI/4,3*Math.PI/4,'hr');
+  var sp=P(A1[0],A1[1],0.5);
+  s+=circ([sp[0]-1,sp[1]-11.5],2.3,'s2');
+  s+=path('M'+f(sp[0]-0.6)+' '+f(sp[1]-9)+'Q'+f(sp[0]+1.2)+' '+f(sp[1]-4.6)+' '+f(sp[0]+0.7)+' '+f(sp[1]-1),'s2');
+  s+=path('M'+f(sp[0]+0.7)+' '+f(sp[1]-1)+'L'+f(sp[0]-4)+' '+f(sp[1]+0.5)+'L'+f(sp[0]-3.6)+' '+f(sp[1]+4.8),'s2');
+  s+=figure(P(7.6,4.1),'hr'); /* guide */
+  /* ACT II — heart carpet + hanging-slat enclosure */
+  s+=floorE(A2[0],A2[1],4,3.2,0,'s1');
+  s+=floorE(A2[0],A2[1],3.4,2.7,0,'dt');
+  [[0.26,1.22],[1.83,2.79],[2.53,3.32],[-0.4,-1.1]].forEach(function(seg){
+    var rr=4.3, n=Math.max(4,Math.round((seg[1]-seg[0])*9));
+    for(var i=0;i<=n;i++){ var t=seg[0]+(seg[1]-seg[0])*i/n;
+      var qx=A2[0]+rr*Math.cos(t), qy=A2[1]+rr*0.78*Math.sin(t);
+      s+=L(P(qx,qy,0),P(qx,qy,2.6),'hr'); }
+    var top=[],bot=[];
+    for(var i2=0;i2<=n;i2++){ var t2=seg[0]+(seg[1]-seg[0])*i2/n;
+      top.push(P(A2[0]+rr*Math.cos(t2),A2[1]+rr*0.78*Math.sin(t2),2.6)); }
+    s+=poly(top,false,'s2');
+  });
+  /* bridge from heart to platform */
+  s+=poly([P(17.4,4.1,0),P(19.5,4.1,0.35),P(19.5,6.4,0.35),P(17.4,6.4,0)],true,'s2');
+  [0.33,0.66].forEach(function(t){ s+=L(P(17.4+2.1*t,4.1,0.35*t),P(17.4+2.1*t,6.4,0.35*t),'hr'); });
+  /* platform + duct arch (the church door) */
+  s+=poly([P(19.5,2.5,0.35),P(25.5,2.5,0.35),P(25.5,8.5,0.35),P(19.5,8.5,0.35)],true,'s1');
+  s+=L(P(25.5,2.5,0.35),P(25.5,2.5,0),'s1'); s+=L(P(25.5,8.5,0.35),P(25.5,8.5,0),'s1'); s+=L(P(19.5,8.5,0.35),P(19.5,8.5,0),'s1');
+  s+=L(P(25.5,2.5,0),P(25.5,8.5,0),'s2'); s+=L(P(25.5,8.5,0),P(19.5,8.5,0),'s2');
+  [20.5,21.5,22.5,23.5,24.5].forEach(function(x){ s+=L(P(x,2.5,0.35),P(x,8.5,0.35),'hr'); });
+  [3.5,4.5,5.5,6.5,7.5].forEach(function(y){ s+=L(P(19.5,y,0.35),P(25.5,y,0.35),'hr'); });
+  s+=cyl(A3[0],4.35,0.3,0.35,2.3,'s1'); s+=cyl(A3[0],6.15,0.3,0.35,2.3,'s1');
+  var tl=P(A3[0],4.35,2.3), tr=P(A3[0],6.15,2.3);
+  s+=path('M'+f(tl[0]-3.6)+' '+f(tl[1])+'A 22 22 0 0 0 '+f(tr[0]-3.6)+' '+f(tr[1]),'s1');
+  s+=path('M'+f(tl[0]+3.6)+' '+f(tl[1])+'A 15 15 0 0 0 '+f(tr[0]+3.6)+' '+f(tr[1]),'s1');
+  /* cushions on the platform */
+  [[22.5,5.1],[23.4,4.2],[23.6,6.2],[22.1,6.8]].forEach(function(q){
+    s+=poly([P(q[0]-0.5,q[1]-0.35,0.5),P(q[0]+0.5,q[1]-0.35,0.5),P(q[0]+0.5,q[1]+0.35,0.5),P(q[0]-0.5,q[1]+0.35,0.5)],true,'s2');
+  });
+  /* fans + horns + heat */
+  [[11,1.2],[11,9.3],[18.4,1.8],[18.4,8.8],[24.9,3],[24.9,7.6]].forEach(function(q){
+    s+=L(P(q[0],q[1],0),P(q[0],q[1],1.3),'s2');
+    var p=P(q[0],q[1],1.5); s+=circ(p,4.4,'s2');
+    for(var k=0;k<3;k++){ var a=k*2.09+0.5;
+      s+=path('M'+f(p[0])+' '+f(p[1])+'Q'+f(p[0]+Math.cos(a)*4)+' '+f(p[1]+Math.sin(a)*4-1.8)+' '+f(p[0]+Math.cos(a)*3.2)+' '+f(p[1]+Math.sin(a)*3.2),'hr'); }
+  });
+  function horn(x0,y0,z0,x1,y1,z1){
+    var a=P(x0,y0,z0), b=P(x1,y1,z1), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy);
+    var nx=-dy/l, ny=dx/l, r='';
+    r+=L([a[0]+nx*2,a[1]+ny*2],[b[0]+nx*4.4,b[1]+ny*4.4],'s1');
+    r+=L([a[0]-nx*2,a[1]-ny*2],[b[0]-nx*4.4,b[1]-ny*4.4],'s1');
+    r+=circ(b,5,'s2'); r+=circ(b,2,'hr');
+    var ex=dx/l, ey=dy/l;
+    for(var k=1;k<=3;k++){ r+=L([b[0]+ex*(5+k*4.5),b[1]+ey*(5+k*4.5)],[b[0]+ex*(8+k*4.5),b[1]+ey*(8+k*4.5)],'dt'); }
+    return r;
+  }
+  s+=horn(26.2,3.3,0.6, 24.4,4.5,1.2);
+  s+=horn(26.2,7.3,0.6, 24.5,6.1,1.2);
+  s+=horn(9.3,8.9,0.2, 11.3,7.6,1.05);
+  s+=L(P(25.3,5.25,0.35),P(25.3,5.25,1.9),'s2');
+  var hl=P(25.3,5.25,2.1); s+=circ(hl,3,'s2');
+  for(var k2=0;k2<6;k2++){ var a2=k2*1.047;
+    s+=L([hl[0]+Math.cos(a2)*4.2,hl[1]+Math.sin(a2)*4.2],[hl[0]+Math.cos(a2)*5.8,hl[1]+Math.sin(a2)*5.8],'hr'); }
+  /* corridor furniture */
+  s+=cube(P(7,12.2,0.72),7,'s2');
+  s+=poly([P(12,12.3,0.45),P(14.6,12.3,0.45),P(14.6,12.9,0.45),P(12,12.9,0.45)],true,'s2');
+  s+=cube(P(20,12.2,0.72),7,'s2');
+  var tv=P(21.4,12.9,1.6);
+  s+=path('M'+f(tv[0]-4.5)+' '+f(tv[1]-3)+'h9v6h-9z','s2'); s+=L([tv[0],tv[1]+3],[tv[0],tv[1]+8],'hr');
+  /* visitor path */
+  var wp=[[1.5,13],[7,12],[8.5,10.5],[7,6.2],[6.5,5.9],[10.5,6.4],[13.5,5.25],[17.8,5.25],[20.3,5.25],[22.7,5.3],[24.3,9.6],[20.5,12],[25.2,12.9]]
+    .map(function(q){return P(q[0],q[1],0.06);});
+  s+=poly(wp,false,'rdt');
+  s+=arrowV(wp[12],wp[11],'rd');
+  s+=txt(P(6.9,6.6)[0]+6,P(6.9,6.6)[1]+4,'I','trd');
+  s+=txt(P(13.9,6)[0]+6,P(13.9,6)[1]+2,'II','trd');
+  s+=txt(P(20.8,6)[0]+7,P(20.8,6)[1]+2,'III','trd');
+  /* callouts */
+  var pt;
+  pt=P(3,0.45,1.4);   s+=co(pt[0],pt[1], 118,-24,8);
+  pt=P(A1[0],A1[1],0.6); s+=co(pt[0]-8,pt[1]+2, 96,66,9);
+  pt=P(11,7.9,2.2);   s+=co(pt[0]-4,pt[1]-4, 138,20,10);
+  pt=P(18.4,5.25,0.4); s+=co(pt[0],pt[1]-4, 250,-34,11);
+  pt=P(A3[0],5.25,3);  s+=co(pt[0],pt[1]-8, 306,-52,12);
+  pt=P(23,5.6,0.6);   s+=co(pt[0],pt[1], 388,26,13);
+  pt=P(24.9,7.6,1.5); s+=co(pt[0],pt[1], 400,92,14);
+  pt=P(12,0.5,2.6);   s+=co(pt[0],pt[1], 196,-46,15);
+  pt=P(10.5,6.4,0);   s+=co(pt[0],pt[1]+3, 168,118,16);
+  return s;
+}
+
+/* ---------- layer 4 · act I — birth ---------- */
+function layer4(){ var s='';
+  s+=poly([P(0,0),P(HL,0),P(HL,HD),P(0,HD)],true,'gd');
+  s+=floorE(A1[0],A1[1],0.95,0.95,0,'dt',20);
+  var m=P(A1[0],A1[1],1.4), mx=m[0], my=m[1];
+  /* orbits + screens */
+  s+=floorE(A1[0],A1[1],5.5,4.1,2.2,'dt'); s+=floorE(A1[0],A1[1],7,5.2,3.4,'dt');
+  function screen(r,ry,z,t,crossed){
+    var p=P(A1[0]+r*Math.cos(t),A1[1]+ry*Math.sin(t),z), r2='';
+    r2+=poly([[p[0]-5.5,p[1]-4],[p[0]+5.5,p[1]-6],[p[0]+5.5,p[1]+2],[p[0]-5.5,p[1]+4]],true,'s2');
+    if(crossed){ r2+=L([p[0]-5.5,p[1]-4],[p[0]+5.5,p[1]+2],'hr'); r2+=L([p[0]+5.5,p[1]-6],[p[0]-5.5,p[1]+4],'hr'); }
+    return r2;
+  }
+  [0.25,1.2,2.3,3.5,4.5,5.5].forEach(function(t,i){ s+=screen(5.5,4.1,2.2,t,i===1); });
+  [0.7,1.9,4.4,5.2].forEach(function(t,i){ s+=screen(7,5.2,3.4,t,i===2); });
+  /* the mouth */
+  s+=path('M'+f(mx-52)+' '+f(my)+'Q'+f(mx-30)+' '+f(my-17)+' '+f(mx-8)+' '+f(my-9)+
+          'Q'+f(mx)+' '+f(my-14)+' '+f(mx+8)+' '+f(my-9)+
+          'Q'+f(mx+30)+' '+f(my-17)+' '+f(mx+52)+' '+f(my),'s1');
+  s+=path('M'+f(mx-52)+' '+f(my)+'Q'+f(mx)+' '+f(my+30)+' '+f(mx+52)+' '+f(my),'s1');
+  s+=path('M'+f(mx-40)+' '+f(my+1)+'Q'+f(mx)+' '+f(my-5)+' '+f(mx+40)+' '+f(my+1)+
+          'Q'+f(mx)+' '+f(my+20)+' '+f(mx-40)+' '+f(my+1)+'Z','s2');
+  [-24,-12,0,12,24].forEach(function(dx){
+    var yTop=my-3+Math.abs(dx)*0.1, yBot=my+15-Math.abs(dx)*0.16;
+    s+=L([mx+dx,yTop],[mx+dx,yBot],'hr');
+  });
+  /* funnel universe above */
+  s+='<ellipse cx="'+f(mx)+'" cy="'+f(my-32)+'" rx="48" ry="12" class="s2"/>';
+  s+='<ellipse cx="'+f(mx)+'" cy="'+f(my-54)+'" rx="32" ry="8.5" class="s2"/>';
+  s+='<ellipse cx="'+f(mx)+'" cy="'+f(my-71)+'" rx="19" ry="5.5" class="s2"/>';
+  s+='<ellipse cx="'+f(mx)+'" cy="'+f(my-84)+'" rx="9" ry="3" class="s2"/>';
+  s+=path('M'+f(mx-48)+' '+f(my-32)+'Q'+f(mx-24)+' '+f(my-62)+' '+f(mx-9)+' '+f(my-84),'hr');
+  s+=path('M'+f(mx+48)+' '+f(my-32)+'Q'+f(mx+24)+' '+f(my-62)+' '+f(mx+9)+' '+f(my-84),'hr');
+  s+=path('M'+f(mx-48)+' '+f(my-32)+'L'+f(mx+32)+' '+f(my-54)+'L'+f(mx-19)+' '+f(my-71)+'L'+f(mx+9)+' '+f(my-84)+'L'+f(mx)+' '+f(my-92),'hr');
+  /* red moon */
+  s+=circ([84,-24],13,'rd');
+  /* petals streaming */
+  for(var k=0;k<7;k++){ var t=k/6, px=mx+95-t*78, py=my-42+t*36+Math.sin(t*6)*4;
+    s+=path('M'+f(px)+' '+f(py)+'q3 -2.4 5.2 -0.4','s2'); }
+  /* callouts */
+  s+=co(mx-50,my+6, 108,86,17);
+  s+=co(mx,my-92, 130,-64,18);
+  var sc=P(A1[0]+7*Math.cos(0.7),A1[1]+5.2*Math.sin(0.7),3.4);
+  s+=co(sc[0]+6,sc[1], 322,64,19);
+  s+=co(95,-31, 48,-56,20);
+  s+=co(mx+62,my-24, 300,-24,21);
+  return s;
+}
+
+/* ---------- layer 5 · act II — love ---------- */
+function layer5(){ var s='';
+  s+=poly([P(0,0),P(HL,0),P(HL,HD),P(0,HD)],true,'gd');
+  s+=floorE(A2[0],A2[1],4.6,3.45,0,'s2'); s+=floorE(A2[0],A2[1],3.6,2.7,0,'s2');
+  for(var k=0;k<12;k++){ var a=k/12*2*Math.PI;
+    s+=L(P(A2[0]+3.7*Math.cos(a),A2[1]+2.78*Math.sin(a),0),P(A2[0]+4.5*Math.cos(a),A2[1]+3.38*Math.sin(a),0),'hr'); }
+  var glyphs=['sun','letter','pearl','clock','flower','photo'];
+  function glyph(g,p){ var r='';
+    if(g==='sun'){ r+=circ(p,3,'s2'); for(var i=0;i<4;i++){var a=i*1.57+0.78; r+=L([p[0]+Math.cos(a)*4.2,p[1]+Math.sin(a)*4.2],[p[0]+Math.cos(a)*6,p[1]+Math.sin(a)*6],'s2');} }
+    if(g==='letter'){ r+=path('M'+f(p[0]-4)+' '+f(p[1]-2.8)+'h8v5.6h-8z','s2'); r+=path('M'+f(p[0]-4)+' '+f(p[1]-2.8)+'L'+f(p[0])+' '+f(p[1]+0.6)+'L'+f(p[0]+4)+' '+f(p[1]-2.8),'s2'); }
+    if(g==='pearl'){ r+=circ(p,2.8,'s2'); r+=circ([p[0]-0.8,p[1]-0.8],0.9,'hr'); }
+    if(g==='clock'){ r+=circ(p,3.2,'s2'); r+=L(p,[p[0],p[1]-2.2],'s2'); r+=L(p,[p[0]+1.7,p[1]+0.6],'s2'); }
+    if(g==='flower'){ for(var i2=0;i2<3;i2++){var a2=i2*2.09-1.57; r+=path('M'+f(p[0])+' '+f(p[1])+'q'+f(Math.cos(a2)*4-1)+' '+f(Math.sin(a2)*4-1)+' '+f(Math.cos(a2)*3.4)+' '+f(Math.sin(a2)*3.4),'s2');} r+=L(p,[p[0],p[1]+4.4],'s2'); }
+    if(g==='photo'){ r+=path('M'+f(p[0]-3.4)+' '+f(p[1]-4.2)+'h6.8v8.4h-6.8z','s2'); r+=path('M'+f(p[0]-2.2)+' '+f(p[1]-3)+'h4.4v4.4h-4.4z','hr'); }
+    return r;
+  }
+  var gi=0;
+  for(var k2=0;k2<8;k2++){ var a3=k2*Math.PI/4+0.39;
+    var nx=A2[0]+4.1*Math.cos(a3), ny=A2[1]+3.08*Math.sin(a3);
+    var ur=[Math.cos(a3),Math.sin(a3)], ut=[-Math.sin(a3),Math.cos(a3)];
+    var cn=[[0.5,0.7],[0.5,-0.7],[-0.5,-0.7],[-0.5,0.7]].map(function(q){
+      return P(nx+ur[0]*q[0]+ut[0]*q[1], ny+ur[1]*q[0]+ut[1]*q[1],0); });
+    s+=poly(cn,true,'s2');
+    if(k2%4!==3 && gi<6){ s+=glyph(glyphs[gi], P(nx,ny,0.9)); gi++; }
+  }
+  var hc=P(A2[0],A2[1],1.9);
+  s+=path(heartD(hc[0],hc[1],30),'s1');
+  s+=path(heartD(hc[0],hc[1],23),'hr');
+  s+=path('M'+f(hc[0]-42)+' '+f(hc[1])+'q4 -5 8 0','dt');
+  s+=path('M'+f(hc[0]+34)+' '+f(hc[1])+'q4 -5 8 0','dt');
+  var g=P(16.2,4,1);
+  s+=path('M'+f(g[0]-7)+' '+f(g[1]+10)+'L'+f(g[0]-7)+' '+f(g[1]-2)+'Q'+f(g[0]-7)+' '+f(g[1]-10)+' '+f(g[0])+' '+f(g[1]-10)+
+          'Q'+f(g[0]+7)+' '+f(g[1]-10)+' '+f(g[0]+7)+' '+f(g[1]-2)+'L'+f(g[0]+7)+' '+f(g[1]+10)+
+          'Q'+f(g[0]+4.6)+' '+f(g[1]+6.5)+' '+f(g[0]+2.3)+' '+f(g[1]+10)+
+          'Q'+f(g[0])+' '+f(g[1]+6.5)+' '+f(g[0]-2.3)+' '+f(g[1]+10)+
+          'Q'+f(g[0]-4.6)+' '+f(g[1]+6.5)+' '+f(g[0]-7)+' '+f(g[1]+10)+'Z','s2');
+  s+='<circle cx="'+f(g[0]-2.2)+'" cy="'+f(g[1]-4)+'" r="0.8" class="ifill"/>';
+  s+='<circle cx="'+f(g[0]+2.2)+'" cy="'+f(g[1]-4)+'" r="0.8" class="ifill"/>';
+  s+=figure(P(11.2,6.8),'hr');
+  s+=co(hc[0]-20,hc[1]-24, 152,-40,22);
+  var n0=P(A2[0]+4.1*Math.cos(0.39+Math.PI),A2[1]+3.08*Math.sin(0.39+Math.PI),0.4);
+  s+=co(n0[0],n0[1], 96,36,23);
+  var n1=P(A2[0]+4.1*Math.cos(0.39),A2[1]+3.08*Math.sin(0.39),0.9);
+  s+=co(n1[0]+4,n1[1], 372,86,24);
+  s+=co(g[0]+8,g[1]-6, 344,-14,25);
+  return s;
+}
+
+/* ---------- layer 6 · act III — death / rebirth ---------- */
+function layer6(){ var s='';
+  s+=poly([P(0,0),P(HL,0),P(HL,HD),P(0,HD)],true,'gd');
+  /* cloud ring around the platform */
+  var cc=[22.5,5.5], n=16, pts=[], cen=P(cc[0],cc[1],0);
+  for(var i=0;i<=n;i++){ var t=i/n*2*Math.PI; pts.push(P(cc[0]+4.9*Math.cos(t),cc[1]+3.7*Math.sin(t),0)); }
+  var d='M'+f(pts[0][0])+' '+f(pts[0][1]);
+  for(var i2=0;i2<n;i2++){ var a=pts[i2], b=pts[i2+1], m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    var c2=[m[0]+(m[0]-cen[0])*0.22, m[1]+(m[1]-cen[1])*0.22];
+    d+='Q'+f(c2[0])+' '+f(c2[1])+' '+f(b[0])+' '+f(b[1]); }
+  s+=path(d,'s1');
+  s+=floorE(cc[0],cc[1],3.4,2.5,0,'dt');
+  /* cathedral in the clouds — looking back at the heart */
+  var b0=P(15,8.5,1.2), bx=b0[0], by=b0[1];
+  s+=poly([[bx-16,by],[bx-16,by-26],[bx,by-40],[bx+16,by-26],[bx+16,by]],false,'s1');
+  s+=L([bx,by-40],[bx,by-52],'s1'); s+=path(heartD(bx,by-56,3.4),'s1');
+  s+=path('M'+f(bx-28)+' '+f(by)+'L'+f(bx-28)+' '+f(by-16)+'L'+f(bx-22)+' '+f(by-23)+'L'+f(bx-16)+' '+f(by-16),'s2');
+  s+=L([bx-22,by-23],[bx-22,by-29],'s2'); s+=path(heartD(bx-22,by-32,2.4),'s2');
+  s+=path('M'+f(bx+16)+' '+f(by-14)+'L'+f(bx+24)+' '+f(by-19)+'L'+f(bx+24)+' '+f(by),'s2');
+  s+=path('M'+f(bx-5)+' '+f(by)+'L'+f(bx-5)+' '+f(by-9)+'A5 5 0 0 1 '+f(bx+5)+' '+f(by-9)+'L'+f(bx+5)+' '+f(by),'s2');
+  s+=path(heartD(bx,by-27,3),'hr');
+  s+=path('M'+f(bx-20)+' '+f(by+3)+'q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0','hr');
+  /* staircase to heaven, from the door upward */
+  var p0=P(A3[0],A3[1],0.5);
+  var S1=[p0,[330,110],[365,58],[384,18]];
+  var S2=[[p0[0]+7,p0[1]-4],[336,104],[371,52],[391,14]];
+  s+=path('M'+f(S1[0][0])+' '+f(S1[0][1])+'C'+f(S1[1][0])+' '+f(S1[1][1])+' '+f(S1[2][0])+' '+f(S1[2][1])+' '+f(S1[3][0])+' '+f(S1[3][1]),'s1');
+  s+=path('M'+f(S2[0][0])+' '+f(S2[0][1])+'C'+f(S2[1][0])+' '+f(S2[1][1])+' '+f(S2[2][0])+' '+f(S2[2][1])+' '+f(S2[3][0])+' '+f(S2[3][1]),'s1');
+  for(var k=1;k<=12;k++){ var t2=k/13;
+    s+=L(bz(S1[0],S1[1],S1[2],S1[3],t2), bz(S2[0],S2[1],S2[2],S2[3],t2),'s2'); }
+  /* the door */
+  s+=path('M'+f(381)+' '+f(12)+'L'+f(381)+' '+f(-6)+'A8.5 8.5 0 0 1 '+f(398)+' '+f(-6)+'L'+f(398)+' '+f(12),'s1');
+  s+=path('M'+f(384)+' '+f(12)+'L'+f(384)+' '+f(-4)+'A5.5 5.5 0 0 1 '+f(395)+' '+f(-4)+'L'+f(395)+' '+f(12),'hr');
+  var dc=[389.5,-10];
+  [-2.96,-2.44,-1.92,-1.57,-1.22,-0.7,-0.18].forEach(function(a2){
+    s+=L([dc[0]+Math.cos(a2)*12,dc[1]+Math.sin(a2)*12],[dc[0]+Math.cos(a2)*21,dc[1]+Math.sin(a2)*21],'hr'); });
+  s+=path('M'+f(358)+' '+f(22)+'q4 -6 9 -2 q4 -5 9 0 q3 4 -2 6','s2');
+  s+=path('M'+f(396)+' '+f(20)+'q5 -5 10 -1 q4 5 -1 7','s2');
+  /* garden above the clouds */
+  [[23.5,7.6],[24.4,6.8],[22.8,8.4],[25.2,7.9],[24,9]].forEach(function(q){
+    var p=P(q[0],q[1],0.15); s+=circ(p,1.2,'s2'); s+=L([p[0],p[1]+1.2],[p[0],p[1]+4],'hr'); });
+  s+=co(bx-8,by-44, 128,-8,26);
+  var sm=bz(S1[0],S1[1],S1[2],S1[3],0.5);
+  s+=co(sm[0],sm[1]+4, 300,126,27);
+  s+=co(389,-18, 348,-56,28);
+  var gp=P(24.4,8.2,0.5); s+=co(gp[0],gp[1], 396,120,29);
+  return s;
+}
+
+/* ---------- legends ---------- */
+var LEG={
+ 1:{t:'01 — FESTSALEN · THE HALL', u:'existing room · MUNCH Oslo · 26.7 m · daylight blacked out', i:[
+   [1,'the hall — one dark vessel, three acts in a row'],
+   [2,'service corridor — entry · onboarding · waiting · offboarding · exit'],
+   [3,'window wall — blacked out, the world outside recedes']]},
+ 2:{t:'02 — 4DSOUND · SPEAKER SETUP', u:'spatial audio · Cinjee / Geelhoed, 4DSOUND', i:[
+   [4,'overhead array above the heart'],
+   [5,'floor columns — fourteen around the path'],
+   [6,'sub-bass on the floor — the room breathes'],
+   [7,'sound as moving object — the voice circles the body']]},
+ 3:{t:'03 — PHYSICAL INSTALLATION', u:'pipes, ramps, wind and warmth', i:[
+   [8,'pleated curtain — soft white lining of the room'],
+   [9,'red ring seat — Act I · the waiting body'],
+   [10,'heart carpet & hanging-slat enclosure — Act II'],
+   [11,'bridge — from the heart to the door'],
+   [12,'platform & ventilation-duct arch — the church door'],
+   [13,'cushion landscape — the garden, soft landing'],
+   [14,'fans & funnel horns — wind and warmth on the skin'],
+   [15,'paradise projection — the physical horizon'],
+   [16,'visitor path — three acts · fifteen minutes · one body']]},
+ 4:{t:'04 — ACT I · BIRTH', u:'the mouth — sitting · overwhelmed · smashing', i:[
+   [17,'the screaming woman — the mouth as gateway'],
+   [18,'funnel universe — the news pour in from above'],
+   [19,'floating screens — grab · smash · fight'],
+   [20,'red moon'],
+   [21,'rose petals stream toward you']]},
+ 5:{t:'05 — ACT II · LOVE', u:'the heart — intimate · breathing · touching', i:[
+   [22,'the breathing heart — walls pulse around you'],
+   [23,'memory niches — past · future · desire'],
+   [24,'objects to find — pearls, letters, the sun, a piano'],
+   [25,'a ghost appears — a stranger in the same heart']]},
+ 6:{t:'06 — ACT III · DEATH / REBIRTH', u:'gut — ascending · floating · dissolving', i:[
+   [26,'cathedral in the clouds — looking back at the heart'],
+   [27,'staircase to heaven — every step is God'],
+   [28,'the door — a sunset that is a dawn'],
+   [29,'garden above the clouds']]}
+};
+function legend(l){
+  var by=BASE[l]-58, bx=596, s='';
+  s+=L([432,BASE[l]+100],[588,by+4],'dt');
+  s+=txt(bx,by,LEG[l].t,'lt');
+  s+=txt(bx,by+13,LEG[l].u,'ls');
+  LEG[l].i.forEach(function(it,k){
+    var y=by+30+k*14.5;
+    s+=circ([bx+5,y-2.6],5.2,'cnum'); s+=txt(bx+5,y-0.2,it[0],'t7','middle');
+    s+=txt(bx+16,y,it[1],'li');
+  });
+  return s;
+}
+
+/* ---------- assemble sheet ---------- */
+var svg='<svg id="plate" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1240" role="img" aria-label="Exploded axonometric of the Återfödelsen installation: Festsalen, speaker setup, physical installation and the three virtual worlds">';
+svg+='<style>'+
+'.s1{fill:none;stroke:var(--ink);stroke-width:.95;stroke-linecap:round;stroke-linejoin:round}'+
+'.s2{fill:none;stroke:var(--ink);stroke-width:.55;stroke-linecap:round;stroke-linejoin:round}'+
+'.hr{fill:none;stroke:var(--faint);stroke-width:.42;stroke-linecap:round;stroke-linejoin:round}'+
+'.dt{fill:none;stroke:var(--faint);stroke-width:.55;stroke-dasharray:1.4 3.4;stroke-linecap:round}'+
+'.gd{fill:none;stroke:var(--guide);stroke-width:.6;stroke-dasharray:4 4}'+
+'.rd{fill:none;stroke:var(--red);stroke-width:.85;stroke-linecap:round}'+
+'.rdt{fill:none;stroke:var(--red);stroke-width:.85;stroke-dasharray:1.2 3.4;stroke-linecap:round}'+
+'.rda{fill:none;stroke:var(--red);stroke-width:.7;stroke-dasharray:7 3.5 1.2 3.5}'+
+'.ld{fill:none;stroke:var(--faint);stroke-width:.38}'+
+'.cnum{fill:var(--plate);stroke:var(--ink);stroke-width:.6}'+
+'.rfill{fill:var(--red);stroke:none}.ifill{fill:var(--ink);stroke:none}'+
+'text{font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif}'+
+'.t6{font-size:6.5px;letter-spacing:.12em;fill:var(--faint)}'+
+'.t7{font-size:7px;fill:var(--ink)}'+
+'.lt{font-size:10.5px;font-weight:700;letter-spacing:.13em;fill:var(--ink)}'+
+'.ls{font-size:8.5px;letter-spacing:.04em;fill:var(--faint)}'+
+'.li{font-size:9.5px;fill:var(--ink)}'+
+'.cap{font-size:9px;letter-spacing:.24em;fill:var(--faint)}'+
+'.capb{font-size:10.5px;font-weight:700;letter-spacing:.2em;fill:var(--ink)}'+
+'.tb1{font-size:10px;font-weight:700;letter-spacing:.05em;fill:var(--ink)}'+
+'.tb2{font-size:8.5px;fill:var(--faint)}'+
+'.trd{font-size:8.5px;font-weight:700;fill:var(--red);letter-spacing:.05em}'+
+'</style>';
+
+svg+='<g id="cap">'+txt(28,34,'PLATE 01 — SPATIAL ANATOMY · EXPLODED AXONOMETRIC','cap')+
+     txt(1012,34,'ÅTERFÖDELSEN / REBIRTH','capb','end')+
+     L([28,46],[1012,46],'ld')+'</g>';
+
+/* corner guides */
+var corners=[P(0,0),P(HL,0),P(HL,HD),P(0,HD)];
+svg+='<g id="guides">';
+corners.forEach(function(c){ svg+=L([c[0],1010+c[1]],[c[0],150+c[1]],'gd'); });
+svg+='</g>';
+
+/* act axes — each virtual world anchored to its physical place */
+function axPt(anc,z){ return P(anc[0],anc[1],z||0); }
+var ax1=axPt(A1), ax2=axPt(A2), ax3=axPt(A3);
+svg+='<g id="axis">';
+svg+=L([ax1[0],BASE[3]+ax1[1]-4],[ax1[0],BASE[4]+ax1[1]],'rda');
+svg+=L([ax2[0],BASE[3]+ax2[1]-4],[ax2[0],BASE[5]+ax2[1]],'rda');
+svg+=L([ax3[0],BASE[3]+ax3[1]-4],[ax3[0],BASE[6]+ax3[1]],'rda');
+svg+=txt(ax1[0]+4,BASE[4]+ax1[1]+12,'I','trd');
+svg+=txt(ax2[0]+4,BASE[5]+ax2[1]+12,'II','trd');
+svg+=txt(ax3[0]+4,BASE[6]+ax3[1]+12,'III','trd');
+[[3,A1],[3,A2],[3,A3],[4,A1],[5,A2],[6,A3]].forEach(function(q){
+  var p=axPt(q[1]); svg+='<circle cx="'+f(p[0])+'" cy="'+f(BASE[q[0]]+p[1])+'" r="1.8" class="rfill"/>';
+});
+svg+='<text x="'+f(ax2[0]-6)+'" y="'+f(BASE[5]+ax2[1]+66)+'" class="trd" text-anchor="start" transform="rotate(-90 '+f(ax2[0]-6)+' '+f(BASE[5]+ax2[1]+66)+')" style="letter-spacing:.14em">ONE BODY — EACH WORLD ANCHORED TO A PLACE</text>';
+svg+='</g>';
+
+var builders={1:layer1,2:layer2,3:layer3,4:layer4,5:layer5,6:layer6};
+[1,2,3,4,5,6].forEach(function(l){
+  svg+='<g class="Lyr" data-l="'+l+'" transform="translate(0,'+BASE[l]+')">'+builders[l]()+'</g>';
+  svg+='<g class="Leg" data-l="'+l+'">'+legend(l)+'</g>';
+});
+
+svg+='<g id="tblock">'+L([28,1188],[1012,1188],'s2')+
+ txt(28,1206,'ÅTERFÖDELSEN / REBIRTH — SPATIAL ANATOMY OF THE INSTALLATION','tb1')+
+ txt(28,1220,'Festsalen, MUNCH Oslo · commissioned by MUNCH · XTREME — EU Horizon Europe · 2025–2026','tb2')+
+ txt(560,1206,'Silvana Imam — poetry, sound & music','tb2')+
+ txt(560,1218,'Paula Strunden — XR, spatial narrative & visual world','tb2')+
+ txt(560,1230,'4DSOUND — spatial audio · BOLT Virtual — system architecture','tb2')+
+ txt(1012,1206,'exploded axonometric — after the Rhino set-up model','tb2','end')+
+ txt(1012,1218,'dimensions in metres — not to scale','tb2','end')+
+ txt(1012,1230,'plate 01 · 07 / 2026','tb2','end')+'</g>';
+svg+='</svg>';
+
+document.getElementById('plateHost').innerHTML=svg;
+
+/* ---------- exports ---------- */
+var MAPS={
+ light:{'var(--ink)':'#1C1A17','var(--faint)':'#8B867C','var(--guide)':'#B9B4AA','var(--red)':'#C8102E','var(--plate)':'#FFFFFF',bg:'#FFFFFF'},
+ dark:{'var(--ink)':'#F1EEE6','var(--faint)':'#8A857B','var(--guide)':'#4C4842','var(--red)':'#FF4D5A','var(--plate)':'#0B0A09',bg:'#0B0A09'}
+};
+function applyMap(s,map){
+  Object.keys(map).forEach(function(k){ if(k!=='bg') s=s.split(k).join(map[k]); });
+  return s;
+}
+function download(name,s){
+  var b=new Blob([s],{type:'image/svg+xml'}), u=URL.createObjectURL(b), a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },500);
+}
+function fullSVG(theme){
+  var s=document.getElementById('plate').outerHTML;
+  s=applyMap(s,MAPS[theme]);
+  var i=s.indexOf('>')+1;
+  s=s.slice(0,i)+'<rect x="0" y="0" width="1040" height="1240" fill="'+MAPS[theme].bg+'"/>'+s.slice(i);
+  return s;
+}
+function layerSVG(l){
+  var el=document.getElementById('plate').cloneNode(true);
+  ['guides','axis','cap','tblock'].forEach(function(id){ var g=el.querySelector('#'+id); if(g)g.remove(); });
+  el.querySelectorAll('.Lyr,.Leg').forEach(function(g){ if(g.getAttribute('data-l')!==String(l)) g.remove(); });
+  var y0=BASE[l]-125, h=(l===1?305:295);
+  el.setAttribute('viewBox','0 '+y0+' 1040 '+h);
+  var s=new XMLSerializer().serializeToString(el);
+  s=applyMap(s,MAPS.light);
+  var i=s.indexOf('>')+1;
+  s=s.slice(0,i)+'<rect x="0" y="'+y0+'" width="1040" height="'+h+'" fill="#FFFFFF"/>'+s.slice(i);
+  return s;
+}
+var names={1:'01_festsalen',2:'02_speakers_4dsound',3:'03_physical_installation',4:'04_act1_birth_mouth',5:'05_act2_love_heart',6:'06_act3_death_church'};
+var row=document.getElementById('btnRow');
+function btn(label,fn){ var b=document.createElement('button'); b.textContent=label; b.addEventListener('click',fn); row.appendChild(b); }
+btn('Full plate · ink on white (SVG)',function(){ download('aterfodelsen_plate01.svg',fullSVG('light')); });
+btn('Full plate · white on black (SVG)',function(){ download('aterfodelsen_plate01_dark.svg',fullSVG('dark')); });
+[1,2,3,4,5,6].forEach(function(l){
+  btn('Layer '+names[l].replace(/_/g,' '),function(){ download('aterfodelsen_layer'+names[l]+'.svg',layerSVG(l)); });
+});
+})();
+</script>
