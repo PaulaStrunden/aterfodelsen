@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ÅTERFÖDELSEN / REBIRTH — Reflection sheet</title>
+<style>
+@font-face{font-family:'Monument Extended';src:url('../fonts/PPMonumentExtended-Black.otf') format('opentype');font-weight:900;}
+@font-face{font-family:'Monument Extended';src:url('../fonts/PPMonumentExtended-Regular.otf') format('opentype');font-weight:400;}
+@page{size:A4;margin:0;}
+:root{--ink:#0b0b0b;--red:#e00024;--muted:#6f6f6f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:#d9d9d9;}
+body{font-family:'Monument Extended','Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.sheet{width:210mm;height:297mm;margin:0 auto;background:#fff;padding:13mm 14mm 11mm;display:flex;flex-direction:column;overflow:hidden;}
+@media screen{.sheet{margin:24px auto;box-shadow:0 6px 40px rgba(0,0,0,.25);}}
+.sheet{page-break-after:always;break-after:page;}
+.sheet:last-child{page-break-after:auto;break-after:auto;}
+.turn{margin-top:6mm;display:flex;justify-content:space-between;font-size:6.4pt;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);}
+.turn b{color:var(--red);font-weight:400;}
+.top.mini{padding-bottom:4mm;align-items:center;}
+.top.mini .title{font-size:11pt;line-height:1;}
+.sheet.back .q:first-of-type{margin-top:9mm;}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:5mm;border-bottom:1.2pt solid var(--ink);}
+.title{font-weight:900;font-size:21pt;line-height:.92;letter-spacing:-.02em;text-transform:uppercase;}
+.title .sl{color:var(--red);}
+.by{margin-top:2.6mm;font-weight:900;font-size:7.6pt;letter-spacing:.1em;text-transform:uppercase;}
+.tag{text-align:right;font-size:6.6pt;letter-spacing:.28em;text-transform:uppercase;line-height:1.9;}
+.tag b{color:var(--red);font-weight:400;}
+
+/* opening lines — same voice as the website intro */
+.open{margin:7mm 0 6mm;}
+.open div{font-weight:900;text-transform:uppercase;font-size:23pt;line-height:1.02;letter-spacing:-.02em;}
+.open .ghost{color:transparent;-webkit-text-stroke:.9pt var(--ink);}
+.open .red{color:var(--red);}
+.lead{margin-top:4mm;font-size:7.4pt;line-height:1.6;max-width:132mm;color:var(--ink);}
+
+/* questions */
+.q{margin-top:8mm;}
+.q.grow{flex:1 1 0;display:flex;flex-direction:column;min-height:0;}
+.rule{flex:1 1 0;min-height:0;margin-left:11.6mm;display:flex;flex-direction:column;}
+.rule .line{flex:1 1 0;height:auto;}
+.two .rule{margin-left:0;}
+.two{flex:1 1 0;min-height:0;}
+.two>div{display:flex;flex-direction:column;min-height:0;}
+.q:first-of-type{margin-top:0;}
+.qh{display:flex;align-items:baseline;gap:4mm;}
+.n{font-size:6.6pt;letter-spacing:.28em;color:var(--red);flex:0 0 auto;}
+.qt{font-weight:900;font-size:10.5pt;line-height:1.2;text-transform:uppercase;letter-spacing:-.005em;}
+.hint{margin:1.4mm 0 0 11.6mm;font-size:6.4pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.line{border-bottom:.6pt solid var(--ink);height:10mm;}
+.lines{margin-left:11.6mm;}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm;margin-left:11.6mm;}
+.acts{display:flex;gap:9mm;margin:3.4mm 0 0 11.6mm;}
+.box{display:flex;align-items:center;gap:2.6mm;font-weight:900;font-size:8.4pt;text-transform:uppercase;}
+.box i{display:block;width:4.4mm;height:4.4mm;border:1pt solid var(--ink);}
+.box small{font-weight:400;font-size:6.2pt;letter-spacing:.24em;color:var(--red);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-left:11.6mm;margin-top:3mm;}
+.two .lbl{font-size:6.4pt;letter-spacing:.28em;text-transform:uppercase;color:var(--red);}
+
+/* footer */
+.foot{margin-top:8mm;padding-top:4.5mm;flex:0 0 auto;border-top:1.2pt solid var(--ink);}
+.quote{display:flex;align-items:center;flex-wrap:wrap;gap:3mm 7mm;}
+.quote .ask{font-weight:900;font-size:8.4pt;text-transform:uppercase;}
+.quote .box{font-weight:400;font-size:6.8pt;letter-spacing:.12em;}
+.quote .box i{width:3.6mm;height:3.6mm;}
+.who{display:grid;grid-template-columns:1.3fr 1fr;gap:8mm;margin-top:1mm;}
+.who .f{display:flex;align-items:flex-end;gap:3mm;height:8.6mm;}
+.who .f span{font-size:6.2pt;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-bottom:1mm;}
+.who .f i{flex:1;border-bottom:.6pt solid var(--ink);}
+.small{display:flex;justify-content:space-between;gap:8mm;margin-top:5mm;font-size:5.6pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1.7;}
+.small b{color:var(--ink);font-weight:900;}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="top">
+    <div>
+      <div class="title">ÅTERFÖDELSEN<br><span class="sl">/</span> REBIRTH</div>
+      <div class="by">Silvana Imam ✕ Paula Strunden</div>
+    </div>
+    <div class="tag"><b>Reflection</b> · 1 / 2</div>
+  </div>
+
+  <div class="open">
+    <div class="ghost">You were born.</div>
+    <div class="ghost">You loved. You died.</div>
+    <div class="red">What stays with you?</div>
+    <p class="lead">Take a moment before you return to the noise. There are no right answers — write, draw or cross things out. Your reflection helps us understand what this experience does to a body.</p>
+  </div>
+
+  <div class="q">
+    <div class="qh"><span class="n">01</span><span class="qt">Three words for what you just went through</span></div>
+    <div class="three"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  </div>
+
+  <div class="q grow">
+    <div class="qh"><span class="n">02</span><span class="qt">Which act is still in your body?</span></div>
+    <div class="acts">
+      <div class="box"><i></i><span><small>Act I</small> Birth</span></div>
+      <div class="box"><i></i><span><small>Act II</small> Love</span></div>
+      <div class="box"><i></i><span><small>Act III</small> Death</span></div>
+    </div>
+    <div class="hint">Where do you feel it — and why?</div>
+    <div class="rule"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  </div>
+
+  <div class="q grow">
+    <div class="qh"><span class="n">03</span><span class="qt">Was there a moment you forgot the headset?</span></div>
+    <div class="hint">Or a moment that pulled you out again</div>
+    <div class="rule"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  </div>
+
+  <div class="turn"><span>aterfodelsen.com</span><span><b>Please turn over</b> →</span></div>
+</div>
+
+<div class="sheet back">
+  <div class="top mini">
+    <div class="title">ÅTERFÖDELSEN <span class="sl">/</span> REBIRTH</div>
+    <div class="tag"><b>Reflection</b> · 2 / 2</div>
+  </div>
+
+  <div class="q grow">
+    <div class="qh"><span class="n">04</span><span class="qt">You work with XR. What should we keep — what should we change?</span></div>
+    <div class="two">
+      <div><div class="lbl">Keep</div><div class="rule"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div></div>
+      <div><div class="lbl">Change</div><div class="rule"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div></div>
+    </div>
+  </div>
+
+  <div class="q grow">
+    <div class="qh"><span class="n">05</span><span class="qt">Anything else you want to tell us?</span></div>
+    <div class="rule"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  </div>
+
+  <div class="foot">
+    <div class="quote">
+      <span class="ask">May we quote you?</span>
+      <div class="box"><i></i>Yes, anonymously</div>
+      <div class="box"><i></i>Yes, with my name</div>
+      <div class="box"><i></i>No</div>
+    </div>
+    <div class="who">
+      <div class="f"><span>Name / role — optional</span><i></i></div>
+      <div class="f"><span>Email — optional</span><i></i></div>
+    </div>
+    <div class="small">
+      <span><b>aterfodelsen.com</b></span>
+      <span>Commissioned by MUNCH, Oslo · Funded by XTREME (EU Horizon Europe, Grant No. 101136006)</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
