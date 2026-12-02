@@ -14,7 +14,7 @@
 <!-- Fonts: preconnect + parallel load (far faster than @import, no late flash) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
 <!-- Start fetching the hero video as early as possible -->
 <link rel="preload" as="video" href="media/hero_teaser.mp4" type="video/mp4">
 <style>
@@ -27,6 +27,7 @@
   --accent:#e00024;
   --helv:'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono:'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --poem:'Instrument Serif','Times New Roman',Georgia,serif; /* poetry lines — swap the font name here to try another */
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
@@ -189,7 +190,7 @@ section{position:relative;}
 
 /* ═══════════ POETRY ═══════════ */
 .poem{max-width:1080px;margin:13vh auto;padding:0 6vw;}
-.poem .sv{font-weight:700;font-size:clamp(17px,1.85vw,28px);line-height:1.5;letter-spacing:.002em;}
+.poem .sv{font-family:var(--poem);font-weight:400;font-size:clamp(23px,2.5vw,38px);line-height:1.3;letter-spacing:-.005em;}
 .poem .sv .ln{display:block;text-wrap:pretty;}
 .poem.center{text-align:center;}
 
