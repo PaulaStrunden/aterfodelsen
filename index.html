@@ -245,9 +245,10 @@ section{position:relative;}
 #outro .quote-block .by{color:#16130a;}
 /* reflections — wall of voices (masonry) */
 .refl-wall{columns:2;column-gap:48px;margin:1vh 0 2vh;}
-@media(max-width:760px){.refl-wall{columns:1;}}
+@media(max-width:760px){.refl-wall{columns:auto;}}
 .refl-wall>*{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 48px;display:block;width:100%;}
 .refl-wall .ph{margin:0 0 66px;}
+@media(max-width:760px){.refl-wall .ph{width:auto;margin-left:-6vw;margin-right:-6vw;}}
 #outro .refl-wall .quote-block blockquote{font-size:clamp(17px,1.55vw,24px);line-height:1.2;}
 #outro .refl-wall .quote-block.note blockquote{text-transform:none;font-weight:600;letter-spacing:0;line-height:1.55;font-size:clamp(16px,1.3vw,20px);}
 #outro .refl-wall .quote-block.lead blockquote{font-size:clamp(24px,2.7vw,42px);line-height:1.06;}
@@ -335,6 +336,8 @@ section{position:relative;}
   .ph.w70,.ph.w55{width:100%;}
   .duo2,.duo2.off,.vidduo{grid-template-columns:1fr;gap:10vh;}
   .vidduo{gap:26px;}
+  /* mobile: photos + recordings run edge to edge (cancel the 6vw page padding) */
+  .wrap>.duo2,.wrap>.vidduo{margin-left:-6vw;margin-right:-6vw;}
   .act-ghostnum{font-size:56vw;right:-10vw;}
   .cred-cols{grid-template-columns:1fr;gap:8vh;}
   .quotes{grid-template-columns:1fr;gap:6vh;}
